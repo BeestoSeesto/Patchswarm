@@ -1,0 +1,45 @@
+name: referee
+on:
+  pull_request:
+    paths: ["tasks/**"]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  referee:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run referee
+        id: ref
+        run: |
+          git fetch origin ${{ github.base_ref }}
+          # The referee itself and the tests always come from the base branch, never from the PR.
+          git checkout origin/${{ github.base_ref }} -- tools/referee.py
+          for d in tasks/*/; do git checkout origin/${{ github.base_ref }} -- "$d/tests.py" 2>/dev/null || true; done
+          set +e
+          python3 tools/referee.py --changed origin/${{ github.base_ref }} > verdict.json
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat verdict.json
+      - name: Label and comment
+        # Fork PRs get a read-only token, so this may be skipped; the check's pass/fail is the verdict.
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('verdict.json', 'utf8');
+            const ok = '${{ steps.ref.outputs.code }}' === '0';
+            const pr = context.payload.pull_request.number;
+            await github.rest.issues.createComment({ ...context.repo, issue_number: pr,
+              body: (ok ? '✅ **ACCEPTED** by the referee' : '❌ **REJECTED** by the referee') + '\n```json\n' + body + '\n```' });
+            await github.rest.issues.addLabels({ ...context.repo, issue_number: pr, labels: [ok ? 'verified' : 'rejected'] });
+      - name: Fail if rejected
+        if: steps.ref.outputs.code != '0'
+        run: exit 1
