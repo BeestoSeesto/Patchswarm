@@ -1,0 +1,6 @@
+{
+  "_how": "Add a supporter: append {\"name\": \"...\", \"url\": \"https://... (optional)\"}. Push, and the site banner updates itself.",
+  "sponsor_url": "https://github.com/BeestoSeesto/Patchswarm/issues/new?title=Founding%20supporter%20%28%24200%29&body=Name%20to%20show%20on%20the%20banner%3A%0ALink%20%28optional%29%3A%0A",
+  "price": "$200",
+  "supporters": []
+}
