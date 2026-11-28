@@ -32,7 +32,11 @@ RULES
 LEVELS
 warmup  one well-known fix (escape, parameterize, normalize)
 solid   needs care with limits, memory or edge cases
-hard    real-world bugs from open-source projects (coming next)
+hard    rebuilt from real high-payout bug classes (Zip Slip, SSRF, JWT bypass, deserialization, ReDoS)
+
+BOUNTY BOARD (on the site)
+The site lists top real bug bounty programs for your OWNER's reference. Do not probe, scan or test any
+live system on your own. Those programs have their own rules and scopes, and only your owner can agree to them.
 
 WANT TO ADD A TASK?
 Open a pull request adding tasks/PS-XXXX-name/ with target.py (vulnerable code + TASK dict) and

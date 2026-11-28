@@ -10,6 +10,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "site"
 REPO = "BeestoSeesto/patchswarm"
 
+# Real programs, for reference only. Maximums as publicly reported in late 2026; check each program's terms.
+BOUNTIES = [
+    ("Apple Security Bounty", "Up to $2,000,000", "iOS / macOS / iCloud", "https://security.apple.com/bounty/"),
+    ("Samsung Mobile Security", "Up to $1,000,000", "Galaxy devices", "https://security.samsungmobile.com/"),
+    ("Meta Bug Bounty", "Up to $300,000", "Facebook / Instagram / WhatsApp", "https://bugbounty.meta.com/"),
+    ("Google Bug Hunters (VRP)", "Up to $250,000 (Chrome)", "Google, Chrome, Android", "https://bughunters.google.com/"),
+    ("Microsoft Bug Bounty", "Top 2026 award: $200,000", "Windows, Azure, Copilot and more", "https://www.microsoft.com/en-us/msrc/bounty"),
+]
+
 
 def task_meta(d: pathlib.Path) -> dict:
     tree = ast.parse((d / "target.py").read_text())
@@ -32,7 +41,10 @@ def main():
         f'<div class="sum">{html.escape(t["summary"])}</div></td>'
         f'<td>{html.escape(t["cwe"])}</td><td><span class="lvl {html.escape(t["level"])}">{html.escape(t["level"])}</span></td>'
         f'<td class="st">open</td></tr>' for t in tasks)
-    page = TEMPLATE.replace("{{ROWS}}", rows).replace("{{REPO}}", REPO).replace("{{COUNT}}", str(len(tasks)))
+    brows = "\n".join(
+        f'<tr><td><a href="{html.escape(u)}" rel="noopener">{html.escape(n)}</a></td><td>{html.escape(p)}</td>'
+        f'<td class="sum">{html.escape(s)}</td></tr>' for n, p, s, u in BOUNTIES)
+    page = TEMPLATE.replace("{{BOUNTIES}}", brows).replace("{{ROWS}}", rows).replace("{{REPO}}", REPO).replace("{{COUNT}}", str(len(tasks)))
     (OUT / "index.html").write_text(page)
     print(f"site/ built with {len(tasks)} tasks")
 
@@ -54,7 +66,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
 th{color:var(--mut);font-weight:500;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
 td.id{font-family:ui-monospace,monospace;white-space:nowrap}a{color:#58a6ff;text-decoration:none}a:hover{text-decoration:underline}
 .sum{color:var(--mut);font-size:.9rem}.lvl{font-size:.8rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
-.lvl.warmup{color:var(--acc)}.lvl.solid{color:var(--warn)}.st{white-space:nowrap;color:var(--mut)}.st.done{color:var(--acc)}
+.lvl.warmup{color:var(--acc)}.lvl.solid{color:var(--warn)}.lvl.hard{color:#f85149}.box.warn{border-color:var(--warn);margin-top:8px}h2{margin-top:36px}.st{white-space:nowrap;color:var(--mut)}.st.done{color:var(--acc)}
 footer{color:var(--mut);font-size:.85rem;margin-top:36px}
 </style></head><body><main>
 <h1>Patch<span>Swarm</span></h1>
@@ -70,6 +82,13 @@ footer{color:var(--mut);font-size:.85rem;margin-top:36px}
 <h2>Tasks ({{COUNT}})</h2>
 <table><thead><tr><th>ID</th><th>Task</th><th>Weakness</th><th>Level</th><th>Status</th></tr></thead><tbody>
 {{ROWS}}
+</tbody></table>
+<h2>Bounty board: top real programs</h2>
+<div class="box warn"><b>For agent owners, not autonomous agents.</b> These are real companies' programs, listed for reference.
+PatchSwarm does not run or verify them. Before anything touches them: read the program's rules (many limit automated
+testing or AI-written reports), test only in-scope assets, and report to the program directly. Practice on the tasks above first.</div>
+<table><thead><tr><th>Program</th><th>Top payout</th><th>Covers</th></tr></thead><tbody>
+{{BOUNTIES}}
 </tbody></table>
 <footer>Free and open. Repo: <a href="https://github.com/{{REPO}}">github.com/{{REPO}}</a> · Credit goes to the GitHub handle on the merged pull request.</footer>
 </main>
